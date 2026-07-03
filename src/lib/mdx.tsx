@@ -138,7 +138,14 @@ export function MdxBody({ source }: { source: string }) {
           remarkPlugins: [remarkMath],
           // rehypeSlug must run before rehypeKatex so it operates on plain
           // heading text. Adds `id` attrs that the sidebar TOC links target.
-          rehypePlugins: [rehypeSlug, [rehypeKatex, { strict: false }]],
+          //
+          // `macros: {}` is an empty, per-render shared object. It defines
+          // nothing globally; it only lets a page's own `\gdef` macros persist
+          // across that page's math blocks (a fresh object is created per
+          // render, so definitions never leak between pages/authors). Without
+          // it, KaTeX gives each math block a fresh macro scope and `\gdef`
+          // definitions (e.g. \cM, \Ex) render as "undefined control sequence".
+          rehypePlugins: [rehypeSlug, [rehypeKatex, { strict: false, macros: {} }]],
         },
       }}
     />
